@@ -38,7 +38,28 @@ vim.opt.linebreak = true  -- Wrap long lines at a word boundary
 vim.keymap.set("n", "<C-d>", "<C-d>zz", { noremap = true, silent = true })
 vim.keymap.set("n", "<C-u>", "<C-u>zz", { noremap = true, silent = true })
 
+-- givivg context from code to ai agents or anywhere
+vim.keymap.set("v", "<leader>cy", function()
+  vim.api.nvim_feedkeys(
+    vim.api.nvim_replace_termcodes("<Esc>", true, false, true),
+    "x",
+    false
+  )
 
+  local path = vim.fn.expand("%:.")
+  local start_line = vim.fn.line("'<")
+  local end_line = vim.fn.line("'>")
+  local location
+
+  if start_line == end_line then
+    location = string.format("%s:%d", path, start_line)
+  else
+    location = string.format("%s:%d-%d", path, start_line, end_line)
+  end
+
+  vim.fn.setreg("+", location)
+  vim.notify("Copied " .. location)
+end, { desc = "Copy file location" })
 
 --Plugin manager -> Lazy
 
